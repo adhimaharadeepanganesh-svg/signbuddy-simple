@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBuddy</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 700px; margin: 0 auto; padding: 16px;
+         font-size: 20px; line-height: 1.5; }
+  textarea { width: 100%; font-size: 1em; padding: 8px; box-sizing: border-box; }
+  button { font-size: 1em; padding: 12px 18px; margin: 8px 8px 8px 0; border-radius: 10px;
+           border: 2px solid #111; background: #ffd33d; }
+  #answer { white-space: pre-wrap; border: 3px solid #333; border-radius: 14px; padding: 14px; margin-top: 12px; }
+  small { opacity: .8; }
+</style>
+</head>
+<body>
+  <h1>SignBuddy</h1>
+  <p>Type a word or sentence. I will show you how to sign it.</p>
+  <textarea id="text" rows="3" placeholder="Example: Thank you, friend"></textarea>
+  <button onclick="go()">Show me the signs</button>
+  <button onclick="speak()">Read it aloud</button>
+  <div id="answer">Your answer will appear here.</div>
+  <small>AI can make mistakes. Check important signs with a Deaf teacher.</small>
+<script>
+async function go() {
+  const box = document.getElementById("answer");
+  const text = document.getElementById("text").value;
+  box.textContent = "Thinking...";
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ text }) });
+    const d = await r.json();
+    box.textContent = r.ok ? d.answer : "Please check: " + d.error;
+  } catch (e) { box.textContent = "No connection. Try again."; }
+}
+function speak() {
+  speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("answer").textContent));
+}
+</script>
+</body>
+</html>
