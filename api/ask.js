@@ -23,10 +23,10 @@ module.exports = async function handler(req, res) {
       }
     );
     const data = await r.json();
-    Try if (!r.ok) return res.status(502).json({ error: "AI error " + r.status + ": " + ((data.error && data.error.message) || "unknown") });." });
+    if (!r.ok) return res.status(502).json({ error: "AI error " + r.status + ": " + ((data.error && data.error.message) || "unknown") });
     const answer = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
     res.status(200).json({ answer: answer || "No answer. Try again." });
   } catch (e) {
-    res.status(500).json({ error: "Something went wrong." });
+    res.status(500).json({ error: "Server problem: " + e.message });
   }
 };
