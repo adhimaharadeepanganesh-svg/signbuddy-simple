@@ -5,38 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignBuddy</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 700px; margin: 0 auto; padding: 16px;
-         font-size: 20px; line-height: 1.5; }
+  :root { --bg:#fff; --fg:#111; --accent:#ffd33d; --line:#333; }
+  body.hc { --bg:#000; --fg:#fff; --accent:#ff0; --line:#ff0; }
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 14px;
+         font-size: 20px; line-height: 1.5; background: var(--bg); color: var(--fg); }
+  h1 { margin: 0; }
+  button { font-size: 1em; padding: 12px 16px; margin: 5px 5px 5px 0; border-radius: 10px;
+           border: 2px solid var(--line); background: var(--accent); color: #111; }
+  button.on { outline: 4px solid var(--fg); }
+  .chips button, .tabs button { background: transparent; color: var(--fg); }
+  .chips button.on, .tabs button.on { background: var(--accent); color: #111; }
+  .box { border: 3px solid var(--line); border-radius: 14px; padding: 14px; margin: 12px 0; }
   textarea { width: 100%; font-size: 1em; padding: 8px; box-sizing: border-box; }
-  button { font-size: 1em; padding: 12px 18px; margin: 8px 8px 8px 0; border-radius: 10px;
-           border: 2px solid #111; background: #ffd33d; }
-  #answer { white-space: pre-wrap; border: 3px solid #333; border-radius: 14px; padding: 14px; margin-top: 12px; }
-  small { opacity: .8; }
+  #big { font-size: 2em; font-weight: 700; }
+  .out { white-space: pre-wrap; }
+  video { width: 100%; max-height: 320px; border-radius: 10px; background: #222; }
+  .hide { display: none; }
+  small { opacity: .85; }
 </style>
 </head>
 <body>
-  <h1>SignBuddy</h1>
-  <p>Type a word or sentence. I will show you how to sign it.</p>
-  <textarea id="text" rows="3" placeholder="Example: Thank you, friend"></textarea>
-  <button onclick="go()">Show me the signs</button>
-  <button onclick="speak()">Read it aloud</button>
-  <div id="answer">Your answer will appear here.</div>
-  <small>AI can make mistakes. Check important signs with a Deaf teacher.</small>
+<h1>SignBuddy</h1>
+<small>AI can make mistakes. Not a certified interpreter. For medical or emergency use, ask a human interpreter.</small><br>
+<button onclick="document.body.classList.toggle('hc')">High contrast</button>
+<button onclick="size(3)">A+</button><button onclick="size(-3)">A-</button>
+
+<h3>1. Choose your area</h3>
+<div class="chips" id="chips"></div>
+
+<div class="tabs">
+  <button id="t_learn" onclick="tab('learn')">Learn</button>
+  <button id="t_phr" onclick="tab('phr')">Phrases</button>
+  <button id="t_cam" onclick="tab('cam')">Camera</button>
+</div>
+
+<div id="learn" class="box">
+  <b>Type a word or sentence</b>
+  <textarea id="txt" rows="2" placeholder="Example: Where is the toilet?"></textarea>
+  <button onclick="learn()">Show me the signs</button>
+  <button onclick="say(document.getElementById('o1').textContent)">Read aloud</button>
+  <div id="o1" class="out">Your answer will appear here.</div>
+</div>
+
+<div id="phr" class="box hide">
+  <b>Tap a phrase. It shows in big text and speaks.</b>
+  <div id="plist"></div>
+  <div id="big"></div>
+</div>
+
+<div id="cam" class="box hide">
+  <b>Show a sign to the camera</b>
+  <video id="v" autoplay playsinline muted></video>
+  <canvas id="c" class="hide"></canvas>
+  <button onclick="startCam()">Start camera</button>
+  <button onclick="readSign()">Take photo and read sign</button>
+  <div id="o2" class="out"></div>
+</div>
+
 <script>
-async function go() {
-  const box = document.getElementById("answer");
-  const text = document.getElementById("text").value;
-  box.textContent = "Thinking...";
-  try {
-    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ text }) });
-    const d = await r.json();
-    box.textContent = r.ok ? d.answer : "Please check: " + d.error;
-  } catch (e) { box.textContent = "No connection. Try again."; }
+const DOMAINS = {
+  "Everyday": ["Hello, how are you?","Thank you very much.","Please help me.","I do not understand. Please write it down.","Where is the toilet?"],
+  "School": ["I have a question.","Please repeat that slowly.","Can you write it on the board?","I need more time.","May I go to the toilet?"],
+  "Hospital": ["I am Deaf. I need a sign language interpreter.","I have pain here.","I feel dizzy.","Please write down the medicine name.","Please call my family."],
+  "Work": ["Nice to meet you.","Please send me the details in writing.","I will reply by message.","Can we have a meeting with captions?","Thank you for your help."],
+  "Travel": ["Where is the bus stop?","How much does it cost?","Please write the price.","I am lost. Please help me.","Where is the nearest hospital?"]
+};
+let domain = "Everyday";
+const $ = (id) => document.getElementById(id);
+
+function drawChips() {
+  $("chips").innerHTML = Object.keys(DOMAINS).map(
+    (d) => `<button class="${d===domain?'on':''}" onclick="pick('${d}')">${d}</button>`).join("");
+  $("plist").innerHTML = DOMAINS[domain].map(
+    (p, i) => `<button onclick="phrase(${i})">${p}</button>`).join("");
 }
-function speak() {
-  speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("answer").textContent));
+function pick(d) { domain = d; $("big").textContent = ""; drawChips(); }
+function tab(name) {
+  ["learn","phr","cam"].forEach((n) => {
+    $(n).classList.toggle("hide", n !== name);
+    $("t_" + n).classList.toggle("on", n === name);
+  });
 }
+function size(n) { document.body.style.fontSize = (parseInt(getComputedStyle(document.body).fontSize) + n) + "px"; }
+function say(t) { if (t) speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }
+function phrase(i) { const p = DOMAINS[domain][i]; $("big").textContent = p; say(p); }
+
+async function call(body) {
+  const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({ ...body, domain }) });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || "Server error " + r.status);
+  return d.answer;
+}
+async function learn() {
+  $("o1").textContent = "Thinking...";
+  try { $("o1").textContent = await call({ mode: "text_to_sign", text: $("txt").value }); }
+  catch (e) { $("o1").textContent = "Please check: " + e.message; }
+}
+async function startCam() {
+  try { $("v").srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }); }
+  catch (e) { $("o2").textContent = "Camera not allowed. Please allow camera access in your browser."; }
+}
+async function readSign() {
+  const v = $("v"), c = $("c");
+  if (!v.srcObject) { $("o2").textContent = "Press Start camera first."; return; }
+  const w = 640, h = Math.round(640 * v.videoHeight / v.videoWidth) || 480;
+  c.width = w; c.height = h; c.getContext("2d").drawImage(v, 0, 0, w, h);
+  $("o2").textContent = "Reading the sign...";
+  try { $("o2").textContent = await call({ mode: "sign_to_text", image: c.toDataURL("image/jpeg", 0.85).split(",")[1] }); }
+  catch (e) { $("o2").textContent = "Please check: " + e.message; }
+}
+drawChips(); tab("learn");
 </script>
 </body>
 </html>
