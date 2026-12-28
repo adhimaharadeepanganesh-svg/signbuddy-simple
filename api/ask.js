@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
     "The topic area is: " + place + ". ";
 
   const parts = [];
-    if (mode !== "sign_to_text" && !image) { {
+    if (mode !== "sign_to_text" && !image) { 
     const t = String(text || "").trim();
     if (!t || t.length > 500) return res.status(400).json({ error: "Type 1 to 500 characters" });
     parts.push({ text: base +
