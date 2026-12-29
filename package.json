@@ -1,5 +1,13 @@
 {
-  "name": "signbuddy-simple",
+  "name": "signbuddy",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "description": "SignBuddy - AI-assisted sign language learning application",
+  "main": "api/ask.js",
+  "scripts": {
+    "start": "node api/ask.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
