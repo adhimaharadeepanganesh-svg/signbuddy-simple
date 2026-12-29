@@ -5,7 +5,7 @@
 
 **SignBuddy** is a mobile-friendly web application that helps people learn sign language and supports communication in everyday situations using Google Gemini AI.
 
-🌐 **Live Demo:** https://signbuddy-simple.vercel.app/
+🌐 **Live Demo:** https://signbuddy-simple-6srn-378k01gyh-adhi-87ed.vercel.app
 
 ---
 
@@ -574,6 +574,6 @@ Choose and add an appropriate open-source license before distributing this proje
 
 **Making Sign Language Learning More Accessible**
 
-🌐 Live Demo: https://signbuddy-simple.vercel.app/
+🌐 Live Demo: https://signbuddy-simple-6srn-378k01gyh-adhi-87ed.vercel.app
 
 </p>
