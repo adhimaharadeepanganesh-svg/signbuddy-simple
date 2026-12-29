@@ -184,31 +184,29 @@ function speak(id){
 }
 
 // CENTRAL API CONNECTION
-async function callAPI(body){
- const modes=['text_to_sign','sign_to_text','translate'];
- if(!body || !modes.includes(body.mode))
-  throw Error('Invalid or missing API mode.');
+async function callAPI(body) {
+  const payload = {
+    ...body,
+    lang: $("lang").value,
+    domain: $("domain").value
+  };
 
- const payload={
-  ...body,
-  lang:$('lang').value,
-  domain:$('domain').value
- };
+  const response = await fetch("/api/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store"
+  });
 
- const r=await fetch('/api/ask',{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify(payload),
-  cache:'no-store'
- });
+  const data = await response.json();
 
- let d;
- try{d=await r.json()}
- catch{throw Error('Invalid server response.')}
+  if (!response.ok) {
+    throw new Error(data.error || "Server error");
+  }
 
- if(!r.ok)throw Error(d.error||'Server error '+r.status);
- if(!d.answer)throw Error('No answer received.');
- return body.mode==='text_to_sign'?d.answer:d.answer;
+  return data.answer;
 }
 
 // LEARN
