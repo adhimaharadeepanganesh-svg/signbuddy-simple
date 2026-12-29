@@ -1,42 +1,406 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignBuddy</title>
+<title>SignBuddy 🤟</title>
+
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 700px; margin: 0 auto; padding: 16px;
-         font-size: 20px; line-height: 1.5; }
-  textarea { width: 100%; font-size: 1em; padding: 8px; box-sizing: border-box; }
-  button { font-size: 1em; padding: 12px 18px; margin: 8px 8px 8px 0; border-radius: 10px;
-           border: 2px solid #111; background: #ffd33d; }
-  #answer { white-space: pre-wrap; border: 3px solid #333; border-radius: 14px; padding: 14px; margin-top: 12px; }
-  small { opacity: .8; }
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6fa;color:#171717;font-size:17px;line-height:1.5}
+header{text-align:center;background:#171717;color:white;padding:20px}
+main{max-width:850px;margin:18px auto;padding:12px}
+.panel{background:white;padding:18px;margin-bottom:15px;border-radius:12px;border:1px solid #ddd}
+button{padding:11px 15px;margin:5px 3px;border:1px solid #222;border-radius:9px;background:#ffd43b;font-size:15px;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #aaa;border-radius:8px;font-size:16px}
+textarea{resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:15px}
+.tabs button{flex:1 1 90px}
+.tabs .active{background:#171717;color:white}
+.section{display:none}
+.section.active{display:block}
+.answer{white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid #ddd;padding:14px;border-radius:10px;margin-top:12px;min-height:55px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:8px}
+.card{text-align:center;border:1px solid #ddd;border-radius:9px;padding:10px}
+.card button{width:100%}
+.secondary{background:white}
+footer{text-align:center;padding:20px;color:#555}
+body.contrast{background:black;color:white}
+body.contrast .panel{background:black;color:white;border-color:white}
+body.contrast input,body.contrast textarea,body.contrast select{background:black;color:white;border-color:white}
+body.contrast .answer,body.contrast .card{border-color:white}
 </style>
 </head>
+
 <body>
-  <h1>SignBuddy</h1>
-  <p>Type a word or sentence. I will show you how to sign it.</p>
-  <textarea id="text" rows="3" placeholder="Example: Thank you, friend"></textarea>
-  <button onclick="go()">Show me the signs</button>
-  <button onclick="speak()">Read it aloud</button>
-  <div id="answer">Your answer will appear here.</div>
-  <small>AI can make mistakes. Check important signs with a Deaf teacher.</small>
+
+<header>
+<h1>SignBuddy 🤟</h1>
+<p>Learn Sign Language. Communicate Better.</p>
+</header>
+
+<main>
+
+<div class="panel">
+<label>Sign Language</label>
+<select id="lang">
+<option value="ASL">ASL</option>
+<option value="ISL">ISL</option>
+</select>
+
+<label>Voice Language</label>
+<select id="voice">
+<option value="en-IN">English</option>
+<option value="hi-IN">Hindi</option>
+<option value="ta-IN">Tamil</option>
+<option value="te-IN">Telugu</option>
+</select>
+
+<label>Communication Area</label>
+<select id="domain">
+<option>Everyday</option>
+<option>School</option>
+<option>Hospital</option>
+<option>Work</option>
+<option>Travel</option>
+</select>
+
+<button onclick="changeSize(1)">A+</button>
+<button onclick="changeSize(-1)">A-</button>
+<button onclick="document.body.classList.toggle('contrast')">High Contrast</button>
+</div>
+
+<nav class="tabs">
+<button class="active" onclick="tab('learn',this)">Learn</button>
+<button onclick="tab('alphabet',this)">Alphabet</button>
+<button onclick="tab('numbers',this)">Numbers</button>
+<button onclick="tab('quiz',this)">Quiz</button>
+<button onclick="tab('phrases',this)">Phrases</button>
+<button onclick="tab('camera',this)">Camera</button>
+<button onclick="tab('progress',this)">Progress</button>
+</nav>
+
+<!-- LEARN -->
+<section id="learn" class="section active panel">
+<h2>Learn Sign Language</h2>
+<textarea id="word" rows="3" placeholder="Enter a word or sentence"></textarea>
+<button onclick="learn()">Show Signs</button>
+<button onclick="speak('learnAnswer')" class="secondary">Read Aloud</button>
+<div id="learnAnswer" class="answer">Your answer appears here.</div>
+</section>
+
+<!-- ALPHABET -->
+<section id="alphabet" class="section panel">
+<h2>Alphabet A-Z</h2>
+<div id="letters" class="grid"></div>
+<div id="letterAnswer" class="answer">Select a letter.</div>
+</section>
+
+<!-- NUMBERS -->
+<section id="numbers" class="section panel">
+<h2>Numbers 1-10</h2>
+<div id="numbersGrid" class="grid"></div>
+<div id="numberAnswer" class="answer">Select a number.</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="section panel">
+<h2>Sign Language Quiz</h2>
+<div id="question" class="answer">Press Start Quiz.</div>
+<div id="options"></div>
+<button onclick="startQuiz()">Start Quiz</button>
+<div id="result" class="answer"></div>
+</section>
+
+<!-- PHRASES -->
+<section id="phrases" class="section panel">
+<h2>Useful Phrases</h2>
+<select id="area" onchange="loadPhrases()">
+<option>Everyday</option>
+<option>School</option>
+<option>Hospital</option>
+<option>Work</option>
+<option>Travel</option>
+</select>
+<div id="phraseList"></div>
+<div id="phraseAnswer" class="answer">Choose a phrase.</div>
+</section>
+
+<!-- CAMERA -->
+<section id="camera" class="section panel">
+<h2>Sign Recognition</h2>
+<label>Upload a photo</label>
+<input type="file" id="photo" accept="image/*">
+<button onclick="recognizePhoto()">Recognize Photo</button>
+<div id="photoAnswer" class="answer">Photo result appears here.</div>
+
+<h3>Video Recognition</h3>
+<input type="file" id="video" accept="video/mp4,video/webm">
+<button onclick="recognizeVideo()">Recognize Video</button>
+<div id="videoAnswer" class="answer">Video result appears here.</div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress" class="section panel">
+<h2>My Progress</h2>
+<p id="count">Activities completed: 0</p>
+<button onclick="resetProgress()">Reset Progress</button>
+</section>
+
+</main>
+
+<footer>
+SignBuddy 🤟 - Making Sign Language Learning More Accessible.
+<p>AI can make mistakes. Verify signs with qualified Deaf sign-language educators.</p>
+</footer>
+
 <script>
-async function go() {
-  const box = document.getElementById("answer");
-  const text = document.getElementById("text").value;
-  box.textContent = "Thinking...";
-  try {
-    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ text }) });
-    const d = await r.json();
-    box.textContent = r.ok ? d.answer : "Please check: " + d.error;
-  } catch (e) { box.textContent = "No connection. Try again."; }
+const $ = id => document.getElementById(id);
+let fontSize = 17;
+let score = 0;
+let currentQuiz = null;
+
+function tab(id,button){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ button.classList.add('active');
+ if(id==='phrases')loadPhrases();
+ if(id==='progress')updateProgress();
 }
-function speak() {
-  speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("answer").textContent));
+
+function changeSize(n){
+ fontSize=Math.max(14,Math.min(28,fontSize+n));
+ document.body.style.fontSize=fontSize+'px';
 }
+
+function speak(id){
+ if(!('speechSynthesis' in window))return alert('Speech not supported.');
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance($(id).textContent);
+ u.lang=$('voice').value;
+ speechSynthesis.speak(u);
+}
+
+// CENTRAL API CONNECTION
+async function callAPI(body) {
+  const payload = {
+    ...body,
+    lang: $("lang").value,
+    domain: $("domain").value
+  };
+
+  const response = await fetch("/api/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store"
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Server error");
+  }
+
+  return data.answer;
+}
+
+// LEARN
+async function learn(){
+ const text=$('word').value.trim();
+ if(!text)return $('learnAnswer').textContent='Enter a word or sentence.';
+ $('learnAnswer').textContent='Thinking...';
+ try{
+  $('learnAnswer').textContent=await callAPI({
+   mode:'text_to_sign',text
+  });
+  addProgress();
+ }catch(e){
+  $('learnAnswer').textContent='Error: '+e.message;
+ }
+}
+
+// REFERENCE DATABASE
+async function getSigns(){
+ const r=await fetch('/signs.json',{cache:'no-store'});
+ if(!r.ok)throw Error('Could not load signs.json');
+ return r.json();
+}
+
+async function reference(sign,id){
+ $(id).textContent='Loading...';
+ try{
+  const data=await getSigns();
+  const item=data.find(x=>
+   String(x.sign).toUpperCase()===String(sign).toUpperCase()
+   &&x.lang===$('lang').value
+  );
+  $(id).textContent=item
+   ?item.sign+'\n\n'+item.how
+   :'No reference entry found for '+sign+' in '+$('lang').value+'.';
+  if(item)addProgress();
+ }catch(e){
+  $(id).textContent='Error: '+e.message;
+ }
+}
+
+function makeCards(values,container,id){
+ values.forEach(value=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const title=document.createElement('strong');
+  title.textContent=value;
+  const b=document.createElement('button');
+  b.textContent='Learn';
+  b.onclick=()=>reference(value,id);
+  card.append(title,b);
+  $(container).append(card);
+ });
+}
+
+makeCards('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),'letters','letterAnswer');
+makeCards(['1','2','3','4','5','6','7','8','9','10'],'numbersGrid','numberAnswer');
+
+// QUIZ
+const questions=[
+ {q:'Which word is a greeting?',a:['HELLO','WATER','SCHOOL'],c:'HELLO'},
+ {q:'Which word expresses gratitude?',a:['SORRY','THANK YOU','NO'],c:'THANK YOU'},
+ {q:'Which word means assistance?',a:['HELP','BAD','MORE'],c:'HELP'},
+ {q:'Which is a positive response?',a:['NO','YES','SAD'],c:'YES'}
+];
+
+function startQuiz(){
+ score=0;
+ nextQuestion();
+}
+
+function nextQuestion(){
+ currentQuiz=questions[Math.floor(Math.random()*questions.length)];
+ $('question').textContent=currentQuiz.q;
+ $('result').textContent='';
+ $('options').innerHTML='';
+ currentQuiz.a.forEach(a=>{
+  const b=document.createElement('button');
+  b.textContent=a;
+  b.onclick=()=>answerQuiz(a);
+  $('options').append(b);
+ });
+}
+
+function answerQuiz(a){
+ if(!currentQuiz)return;
+ const correct=a===currentQuiz.c;
+ if(correct)score++;
+ $('result').textContent=correct?'Correct!':'Correct answer: '+currentQuiz.c;
+ $('question').textContent+=' | Score: '+score;
+ currentQuiz=null;
+ $('options').innerHTML='';
+}
+
+// PHRASES
+const phrases={
+ Everyday:['HELLO','THANK YOU','PLEASE','SORRY','YES','NO','HELP'],
+ School:['I NEED HELP','I WANT TO LEARN','THANK YOU TEACHER'],
+ Hospital:['I NEED HELP','I NEED A DOCTOR','I AM NOT FEELING WELL'],
+ Work:['GOOD MORNING','PLEASE HELP ME','THANK YOU'],
+ Travel:['WHERE IS THE BUS STATION?','WHERE IS THE TOILET?','I NEED HELP']
+};
+
+function loadPhrases(){
+ $('phraseList').innerHTML='';
+ phrases[$('area').value].forEach(p=>{
+  const b=document.createElement('button');
+  b.textContent=p;
+  b.onclick=()=>{
+   $('phraseAnswer').textContent=p;
+   speakPhrase(p);
+   addProgress();
+  };
+  $('phraseList').append(b);
+ });
+}
+
+function speakPhrase(text){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=$('voice').value;
+ speechSynthesis.speak(u);
+}
+
+// FILE READING
+function fileBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+  reader.onerror=()=>reject(Error('Could not read file.'));
+  reader.readAsDataURL(file);
+ });
+}
+
+// PHOTO RECOGNITION
+async function recognizePhoto(){
+ const file=$('photo').files[0];
+ if(!file)return $('photoAnswer').textContent='Select a photo first.';
+ if(!file.type.startsWith('image/'))
+  return $('photoAnswer').textContent='Select a valid image.';
+ $('photoAnswer').textContent='Analyzing...';
+ try{
+  const image=await fileBase64(file);
+  $('photoAnswer').textContent=await callAPI({
+   mode:'sign_to_text',image
+  });
+  addProgress();
+ }catch(e){
+  $('photoAnswer').textContent='Error: '+e.message;
+ }
+}
+
+// VIDEO RECOGNITION
+async function recognizeVideo(){
+ const file=$('video').files[0];
+ if(!file)return $('videoAnswer').textContent='Select a video first.';
+ if(!['video/mp4','video/webm'].includes(file.type))
+  return $('videoAnswer').textContent='Use MP4 or WebM.';
+ if(file.size>15*1024*1024)
+  return $('videoAnswer').textContent='Video must be under 15 MB.';
+ $('videoAnswer').textContent='Processing video...';
+ try{
+  const video=await fileBase64(file);
+  $('videoAnswer').textContent=await callAPI({
+   mode:'sign_to_text',video,vmime:file.type
+  });
+  addProgress();
+ }catch(e){
+  $('videoAnswer').textContent='Error: '+e.message;
+ }
+}
+
+// PROGRESS
+function addProgress(){
+ let n=Number(localStorage.getItem('signbuddyCount')||0);
+ localStorage.setItem('signbuddyCount',++n);
+ updateProgress();
+}
+
+function updateProgress(){
+ $('count').textContent='Activities completed: '+
+ Number(localStorage.getItem('signbuddyCount')||0);
+}
+
+function resetProgress(){
+ if(confirm('Reset your progress?')){
+  localStorage.removeItem('signbuddyCount');
+  updateProgress();
+ }
+}
+
+loadPhrases();
+updateProgress();
 </script>
 </body>
 </html>
