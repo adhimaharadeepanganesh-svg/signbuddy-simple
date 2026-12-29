@@ -1,3 +1,4 @@
+
 const KB = require("../signs.json");
 
 const LANGS = ["ASL", "ISL"];
@@ -97,8 +98,8 @@ module.exports = async function handler(req, res) {
         "Translate into " + b.target + ". Return only the translation, nothing else.\n<user_text>" + t + "</user_text>" }]);
       return res.status(200).json({ answer: answer.trim() });
     }
-
-    return res.status(400).json({ error: "Unknown mode" });
+  return res.status(400).json({
+  error: "Unknown mode received: " + String(b.mode) });
   } catch (e) {
     return res.status(502).json({ error: String(e.message || e).slice(0, 300) });
   }
