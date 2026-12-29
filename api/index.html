@@ -2,968 +2,407 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignBuddy</title>
+<title>SignBuddy 🤟</title>
 
 <style>
-:root {
-  --bg:#fff;
-  --fg:#111;
-  --accent:#ffd33d;
-  --line:#333;
-  --ok:#1a7f37;
-  --bad:#bf4000;
-}
-
-body.hc {
-  --bg:#000;
-  --fg:#fff;
-  --accent:#ff0;
-  --line:#ff0;
-  --ok:#4f4;
-  --bad:#f84;
-}
-
-body {
-  font-family:system-ui,sans-serif;
-  max-width:720px;
-  margin:0 auto;
-  padding:14px;
-  font-size:20px;
-  line-height:1.5;
-  background:var(--bg);
-  color:var(--fg);
-}
-
-h1 { margin:0; }
-
-button,select {
-  font-size:1em;
-  padding:10px 14px;
-  margin:4px 4px 4px 0;
-  border-radius:10px;
-  border:2px solid var(--line);
-  background:var(--accent);
-  color:#111;
-  cursor:pointer;
-}
-
-button:disabled { opacity:.6; cursor:not-allowed; }
-
-.chips button,.tabs button {
-  background:transparent;
-  color:var(--fg);
-}
-
-.chips button.on,.tabs button.on {
-  background:var(--accent);
-  color:#111;
-  font-weight:700;
-}
-
-.box {
-  border:3px solid var(--line);
-  border-radius:14px;
-  padding:14px;
-  margin:12px 0;
-}
-
-.card {
-  border:2px solid var(--line);
-  border-radius:12px;
-  padding:10px;
-  margin:8px 0;
-  display:flex;
-  gap:12px;
-  align-items:center;
-}
-
-.card.done { border-color:var(--ok); }
-
-.letter {
-  font-size:2.2em;
-  font-weight:700;
-  background:var(--accent);
-  color:#111;
-  border-radius:10px;
-  min-width:80px;
-  text-align:center;
-}
-
-textarea {
-  width:100%;
-  font-size:1em;
-  padding:8px;
-  box-sizing:border-box;
-}
-
-#big { font-size:2em; font-weight:700; }
-
-.out { white-space:pre-wrap; overflow-wrap:anywhere; }
-
-video {
-  width:100%;
-  max-height:320px;
-  border-radius:10px;
-  background:#222;
-}
-
-.hide { display:none; }
-
-.tag {
-  display:inline-block;
-  background:var(--accent);
-  color:#111;
-  border-radius:8px;
-  padding:2px 8px;
-  margin:2px;
-  font-weight:700;
-}
-
-.opt {
-  display:block;
-  width:100%;
-  text-align:left;
-  background:transparent;
-  color:var(--fg);
-}
-
-.opt.right {
-  border-color:var(--ok);
-  background:var(--ok);
-  color:#fff;
-}
-
-.opt.wrong {
-  border-color:var(--bad);
-  background:var(--bad);
-  color:#fff;
-}
-
-small { opacity:.85; }
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6fa;color:#171717;font-size:17px;line-height:1.5}
+header{text-align:center;background:#171717;color:white;padding:20px}
+main{max-width:850px;margin:18px auto;padding:12px}
+.panel{background:white;padding:18px;margin-bottom:15px;border-radius:12px;border:1px solid #ddd}
+button{padding:11px 15px;margin:5px 3px;border:1px solid #222;border-radius:9px;background:#ffd43b;font-size:15px;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #aaa;border-radius:8px;font-size:16px}
+textarea{resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:15px}
+.tabs button{flex:1 1 90px}
+.tabs .active{background:#171717;color:white}
+.section{display:none}
+.section.active{display:block}
+.answer{white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid #ddd;padding:14px;border-radius:10px;margin-top:12px;min-height:55px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:8px}
+.card{text-align:center;border:1px solid #ddd;border-radius:9px;padding:10px}
+.card button{width:100%}
+.secondary{background:white}
+footer{text-align:center;padding:20px;color:#555}
+body.contrast{background:black;color:white}
+body.contrast .panel{background:black;color:white;border-color:white}
+body.contrast input,body.contrast textarea,body.contrast select{background:black;color:white;border-color:white}
+body.contrast .answer,body.contrast .card{border-color:white}
 </style>
 </head>
 
 <body>
 
-<h1>SignBuddy</h1>
+<header>
+<h1>SignBuddy 🤟</h1>
+<p>Learn Sign Language. Communicate Better.</p>
+</header>
 
-<small>
-AI can make mistakes. Not a certified interpreter.
-For medical or emergency use, ask a human interpreter.
-</small>
-<br>
+<main>
 
-<button onclick="document.body.classList.toggle('hc')">High contrast</button>
-<button onclick="sizeText(3)">A+</button>
-<button onclick="sizeText(-3)">A-</button>
+<div class="panel">
+<label>Sign Language</label>
+<select id="lang">
+<option value="ASL">ASL</option>
+<option value="ISL">ISL</option>
+</select>
 
-<div>
-  <label>
-    Sign language:
-    <select id="lang" onchange="setLang()">
-      <option value="ASL">ASL (American)</option>
-      <option value="ISL">ISL (Indian)</option>
-    </select>
-  </label>
+<label>Voice Language</label>
+<select id="voice">
+<option value="en-IN">English</option>
+<option value="hi-IN">Hindi</option>
+<option value="ta-IN">Tamil</option>
+<option value="te-IN">Telugu</option>
+</select>
 
-  <label>
-    Voice:
-    <select id="voice">
-      <option>English</option>
-      <option>Hindi</option>
-      <option>Tamil</option>
-      <option>Telugu</option>
-    </select>
-  </label>
+<label>Communication Area</label>
+<select id="domain">
+<option>Everyday</option>
+<option>School</option>
+<option>Hospital</option>
+<option>Work</option>
+<option>Travel</option>
+</select>
+
+<button onclick="changeSize(1)">A+</button>
+<button onclick="changeSize(-1)">A-</button>
+<button onclick="document.body.classList.toggle('contrast')">High Contrast</button>
 </div>
 
-<div class="chips" id="chips"></div>
-<div class="tabs" id="tabs"></div>
-
-<div id="isl" class="box hide">
-  <small>
-    ISL reference signs must be verified using reliable Indian Sign
-    Language resources. AI suggestions are not verified signs.
-  </small>
-</div>
+<nav class="tabs">
+<button class="active" onclick="tab('learn',this)">Learn</button>
+<button onclick="tab('alphabet',this)">Alphabet</button>
+<button onclick="tab('numbers',this)">Numbers</button>
+<button onclick="tab('quiz',this)">Quiz</button>
+<button onclick="tab('phrases',this)">Phrases</button>
+<button onclick="tab('camera',this)">Camera</button>
+<button onclick="tab('progress',this)">Progress</button>
+</nav>
 
 <!-- LEARN -->
-<div id="learn" class="box">
-  <b>Type a word or sentence</b>
-
-  <textarea id="txt" rows="2"
-    placeholder="Example: Thank you, my friend"></textarea>
-
-  <button id="learnBtn" onclick="learn()">Show me the signs</button>
-  <button onclick="speakAnswer()">Read aloud</button>
-
-  <div id="ref"></div>
-  <div id="o1" class="out">Your answer will appear here.</div>
-</div>
+<section id="learn" class="section active panel">
+<h2>Learn Sign Language</h2>
+<textarea id="word" rows="3" placeholder="Enter a word or sentence"></textarea>
+<button onclick="learn()">Show Signs</button>
+<button onclick="speak('learnAnswer')" class="secondary">Read Aloud</button>
+<div id="learnAnswer" class="answer">Your answer appears here.</div>
+</section>
 
 <!-- ALPHABET -->
-<div id="alpha" class="box hide">
-  <b>Alphabet A to Z</b>
-  <div id="alist"></div>
-</div>
+<section id="alphabet" class="section panel">
+<h2>Alphabet A-Z</h2>
+<div id="letters" class="grid"></div>
+<div id="letterAnswer" class="answer">Select a letter.</div>
+</section>
 
 <!-- NUMBERS -->
-<div id="nums" class="box hide">
-  <b>Numbers 1 to 10</b>
-  <div id="nlist"></div>
-</div>
+<section id="numbers" class="section panel">
+<h2>Numbers 1-10</h2>
+<div id="numbersGrid" class="grid"></div>
+<div id="numberAnswer" class="answer">Select a number.</div>
+</section>
 
 <!-- QUIZ -->
-<div id="quiz" class="box hide">
-  <b>Quiz</b><br>
-  <button onclick="startQuiz()">Start new quiz (5 questions)</button>
-  <div id="qbox"></div>
-</div>
+<section id="quiz" class="section panel">
+<h2>Sign Language Quiz</h2>
+<div id="question" class="answer">Press Start Quiz.</div>
+<div id="options"></div>
+<button onclick="startQuiz()">Start Quiz</button>
+<div id="result" class="answer"></div>
+</section>
 
 <!-- PHRASES -->
-<div id="phr" class="box hide">
-  <b>Tap a phrase. It shows in big text and speaks in your chosen voice.</b>
-  <div id="plist"></div>
-  <div id="big"></div>
-</div>
+<section id="phrases" class="section panel">
+<h2>Useful Phrases</h2>
+<select id="area" onchange="loadPhrases()">
+<option>Everyday</option>
+<option>School</option>
+<option>Hospital</option>
+<option>Work</option>
+<option>Travel</option>
+</select>
+<div id="phraseList"></div>
+<div id="phraseAnswer" class="answer">Choose a phrase.</div>
+</section>
 
 <!-- CAMERA -->
-<div id="cam" class="box hide">
-  <b>Show a sign to the camera</b>
+<section id="camera" class="section panel">
+<h2>Sign Recognition</h2>
+<label>Upload a photo</label>
+<input type="file" id="photo" accept="image/*">
+<button onclick="recognizePhoto()">Recognize Photo</button>
+<div id="photoAnswer" class="answer">Photo result appears here.</div>
 
-  <video id="v" autoplay playsinline muted></video>
-  <canvas id="c" class="hide"></canvas>
-
-  <button onclick="startCam()">Start camera</button>
-  <button onclick="readPhoto()">Read photo</button>
-  <button onclick="readVideo()">Record 5 s video and read</button>
-
-  <div id="o2" class="out"></div>
-</div>
+<h3>Video Recognition</h3>
+<input type="file" id="video" accept="video/mp4,video/webm">
+<button onclick="recognizeVideo()">Recognize Video</button>
+<div id="videoAnswer" class="answer">Video result appears here.</div>
+</section>
 
 <!-- PROGRESS -->
-<div id="prog" class="box hide">
-  <b>My progress</b>
-  <div id="pbox"></div>
-  <button onclick="resetProgress()">Reset progress</button>
-</div>
+<section id="progress" class="section panel">
+<h2>My Progress</h2>
+<p id="count">Activities completed: 0</p>
+<button onclick="resetProgress()">Reset Progress</button>
+</section>
+
+</main>
+
+<footer>
+SignBuddy 🤟 - Making Sign Language Learning More Accessible.
+<p>AI can make mistakes. Verify signs with qualified Deaf sign-language educators.</p>
+</footer>
 
 <script>
-"use strict";
+const $ = id => document.getElementById(id);
+let fontSize = 17;
+let score = 0;
+let currentQuiz = null;
 
-// ---------------- DATA ----------------
+function tab(id,button){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+ $(id).classList.add('active');
+ button.classList.add('active');
+ if(id==='phrases')loadPhrases();
+ if(id==='progress')updateProgress();
+}
 
-const DOMAINS = {
-  Everyday: [
-    "Hello, how are you?",
-    "Thank you very much.",
-    "Please help me.",
-    "I do not understand. Please write it down.",
-    "Where is the toilet?"
-  ],
-  School: [
-    "I have a question.",
-    "Please repeat that slowly.",
-    "Can you write it on the board?",
-    "I need more time.",
-    "May I go to the toilet?"
-  ],
-  Hospital: [
-    "I am Deaf. I need a sign language interpreter.",
-    "I have pain here.",
-    "I feel dizzy.",
-    "Please write down the medicine name.",
-    "Please call my family."
-  ],
-  Work: [
-    "Nice to meet you.",
-    "Please send me the details in writing.",
-    "I will reply by message.",
-    "Can we have a meeting with captions?",
-    "Thank you for your help."
-  ],
-  Travel: [
-    "Where is the bus stop?",
-    "How much does it cost?",
-    "Please write the price.",
-    "I am lost. Please help me.",
-    "Where is the nearest hospital?"
-  ]
-};
+function changeSize(n){
+ fontSize=Math.max(14,Math.min(28,fontSize+n));
+ document.body.style.fontSize=fontSize+'px';
+}
 
-const TABS = [
-  ["learn","Learn"],
-  ["alpha","Alphabet"],
-  ["nums","Numbers"],
-  ["quiz","Quiz"],
-  ["phr","Phrases"],
-  ["cam","Camera"],
-  ["prog","Progress"]
+function speak(id){
+ if(!('speechSynthesis' in window))return alert('Speech not supported.');
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance($(id).textContent);
+ u.lang=$('voice').value;
+ speechSynthesis.speak(u);
+}
+
+// CENTRAL API CONNECTION
+async function callAPI(body){
+ const modes=['text_to_sign','sign_to_text','translate'];
+ if(!body || !modes.includes(body.mode))
+  throw Error('Invalid or missing API mode.');
+
+ const payload={
+  ...body,
+  lang:$('lang').value,
+  domain:$('domain').value
+ };
+
+ const r=await fetch('/api/ask',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload),
+  cache:'no-store'
+ });
+
+ let d;
+ try{d=await r.json()}
+ catch{throw Error('Invalid server response.')}
+
+ if(!r.ok)throw Error(d.error||'Server error '+r.status);
+ if(!d.answer)throw Error('No answer received.');
+ return body.mode==='text_to_sign'?d.answer:d.answer;
+}
+
+// LEARN
+async function learn(){
+ const text=$('word').value.trim();
+ if(!text)return $('learnAnswer').textContent='Enter a word or sentence.';
+ $('learnAnswer').textContent='Thinking...';
+ try{
+  $('learnAnswer').textContent=await callAPI({
+   mode:'text_to_sign',text
+  });
+  addProgress();
+ }catch(e){
+  $('learnAnswer').textContent='Error: '+e.message;
+ }
+}
+
+// REFERENCE DATABASE
+async function getSigns(){
+ const r=await fetch('/signs.json',{cache:'no-store'});
+ if(!r.ok)throw Error('Could not load signs.json');
+ return r.json();
+}
+
+async function reference(sign,id){
+ $(id).textContent='Loading...';
+ try{
+  const data=await getSigns();
+  const item=data.find(x=>
+   String(x.sign).toUpperCase()===String(sign).toUpperCase()
+   &&x.lang===$('lang').value
+  );
+  $(id).textContent=item
+   ?item.sign+'\n\n'+item.how
+   :'No reference entry found for '+sign+' in '+$('lang').value+'.';
+  if(item)addProgress();
+ }catch(e){
+  $(id).textContent='Error: '+e.message;
+ }
+}
+
+function makeCards(values,container,id){
+ values.forEach(value=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const title=document.createElement('strong');
+  title.textContent=value;
+  const b=document.createElement('button');
+  b.textContent='Learn';
+  b.onclick=()=>reference(value,id);
+  card.append(title,b);
+  $(container).append(card);
+ });
+}
+
+makeCards('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),'letters','letterAnswer');
+makeCards(['1','2','3','4','5','6','7','8','9','10'],'numbersGrid','numberAnswer');
+
+// QUIZ
+const questions=[
+ {q:'Which word is a greeting?',a:['HELLO','WATER','SCHOOL'],c:'HELLO'},
+ {q:'Which word expresses gratitude?',a:['SORRY','THANK YOU','NO'],c:'THANK YOU'},
+ {q:'Which word means assistance?',a:['HELP','BAD','MORE'],c:'HELP'},
+ {q:'Which is a positive response?',a:['NO','YES','SAD'],c:'YES'}
 ];
 
-const VCODE = {
-  English:"en-US",
-  Hindi:"hi-IN",
-  Tamil:"ta-IN",
-  Telugu:"te-IN"
+function startQuiz(){
+ score=0;
+ nextQuestion();
+}
+
+function nextQuestion(){
+ currentQuiz=questions[Math.floor(Math.random()*questions.length)];
+ $('question').textContent=currentQuiz.q;
+ $('result').textContent='';
+ $('options').innerHTML='';
+ currentQuiz.a.forEach(a=>{
+  const b=document.createElement('button');
+  b.textContent=a;
+  b.onclick=()=>answerQuiz(a);
+  $('options').append(b);
+ });
+}
+
+function answerQuiz(a){
+ if(!currentQuiz)return;
+ const correct=a===currentQuiz.c;
+ if(correct)score++;
+ $('result').textContent=correct?'Correct!':'Correct answer: '+currentQuiz.c;
+ $('question').textContent+=' | Score: '+score;
+ currentQuiz=null;
+ $('options').innerHTML='';
+}
+
+// PHRASES
+const phrases={
+ Everyday:['HELLO','THANK YOU','PLEASE','SORRY','YES','NO','HELP'],
+ School:['I NEED HELP','I WANT TO LEARN','THANK YOU TEACHER'],
+ Hospital:['I NEED HELP','I NEED A DOCTOR','I AM NOT FEELING WELL'],
+ Work:['GOOD MORNING','PLEASE HELP ME','THANK YOU'],
+ Travel:['WHERE IS THE BUS STATION?','WHERE IS THE TOILET?','I NEED HELP']
 };
 
-const $ = id => document.getElementById(id);
-
-const esc = value => String(value).replace(/[&<>"']/g, char => ({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
-}[char]));
-
-let domain = "Everyday";
-let lang = "ASL";
-let KB = [];
-let Q = null;
-let cache = {};
-
-// ---------------- PROGRESS ----------------
-
-const DEF = {
-  xp:0,
-  streak:0,
-  last:"",
-  learned:{},
-  played:0,
-  correct:0
-};
-
-let P = (() => {
-  try {
-    return Object.assign(
-      {},
-      DEF,
-      JSON.parse(localStorage.getItem("sb_progress") || "{}")
-    );
-  } catch {
-    return Object.assign({}, DEF);
-  }
-})();
-
-function save() {
-  try {
-    localStorage.setItem("sb_progress", JSON.stringify(P));
-  } catch {}
-}
-
-function touch() {
-  const today = new Date().toDateString();
-
-  if (P.last !== today) {
-    const yesterday = new Date(Date.now() - 86400000).toDateString();
-    P.streak = P.last === yesterday ? P.streak + 1 : 1;
-    P.last = today;
-  }
-}
-
-function addXP(points) {
-  P.xp += points;
-  touch();
-  save();
-}
-
-function resetProgress() {
-  if (!confirm("Are you sure you want to reset your progress?")) return;
-
-  P = Object.assign({}, DEF, { learned:{} });
-  save();
-  drawProgress();
-}
-
-function drawProgress() {
-  const mine = KB.filter(row => row.lang === lang);
-
-  const done = mine.filter(row =>
-    P.learned[lang + ":" + row.sign]
-  ).length;
-
-  const pct = mine.length
-    ? Math.round(100 * done / mine.length)
-    : 0;
-
-  $("pbox").innerHTML = `
-    <p>Level ${Math.floor(P.xp / 100) + 1}
-    &nbsp; XP: ${P.xp}
-    &nbsp; Day streak: ${P.streak}</p>
-
-    <p>Signs learned (${esc(lang)}):
-    ${done} of ${mine.length} (${pct}%)</p>
-
-    <p>Quizzes played: ${P.played}
-    &nbsp; Correct answers: ${P.correct}</p>
-  `;
-}
-
-// ---------------- SCREENS ----------------
-
-function drawChips() {
-  $("chips").innerHTML = Object.keys(DOMAINS).map(d =>
-    `<button class="${d === domain ? "on" : ""}"
-      onclick="pick('${d}')">${d}</button>`
-  ).join("");
-
-  $("plist").innerHTML = DOMAINS[domain].map((phraseText, i) =>
-    `<button onclick="phrase(${i})">${esc(phraseText)}</button>`
-  ).join("");
-}
-
-function pick(selectedDomain) {
-  domain = selectedDomain;
-  $("big").textContent = "";
-  drawChips();
-}
-
-function tab(name) {
-  TABS.forEach(([id]) => {
-    $(id).classList.toggle("hide", id !== name);
-    $("t_" + id).classList.toggle("on", id === name);
-  });
-
-  if (name === "prog") drawProgress();
-}
-
-function setLang() {
-  lang = $("lang").value;
-
-  $("isl").classList.toggle("hide", lang !== "ISL");
-
-  drawList("alist", "letter");
-  drawList("nlist", "number");
-  drawProgress();
-}
-
-function sizeText(amount) {
-  const current = parseInt(getComputedStyle(document.body).fontSize, 10);
-  document.body.style.fontSize = Math.max(14, Math.min(40, current + amount)) + "px";
-}
-
-// ---------------- ALPHABET AND NUMBERS ----------------
-
-function drawList(listId, category) {
-  const rows = KB.filter(row =>
-    row.lang === lang && row.cat === category
-  );
-
-  if (!rows.length) {
-    $(listId).innerHTML =
-      `<p>No reference signs for ${esc(lang)} yet.
-      Ask a qualified teacher to add verified signs to signs.json.</p>`;
-    return;
-  }
-
-  $(listId).innerHTML = rows.map(row => {
-    const key = lang + ":" + row.sign;
-    const done = !!P.learned[key];
-
-    return `
-      <div class="card ${done ? "done" : ""}">
-        <div class="letter">${esc(row.sign)}</div>
-        <div>
-          ${esc(row.how)}
-          <br>
-          <button onclick="toggleLearned('${esc(row.sign)}','${listId}','${category}')">
-            ${done ? "Learned (tap to undo)" : "I learned it"}
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-function toggleLearned(sign, listId, category) {
-  const key = lang + ":" + sign;
-
-  if (P.learned[key]) {
-    delete P.learned[key];
-  } else {
-    P.learned[key] = 1;
-    addXP(5);
-  }
-
-  save();
-  drawList(listId, category);
-}
-
-// ---------------- API CONNECTION ----------------
-
-// ---------------- API CONNECTION ----------------
-
-async function call(body) {
-  const allowedModes = [
-    "text_to_sign",
-    "sign_to_text",
-    "translate"
-  ];
-
-  if (!body || !allowedModes.includes(body.mode)) {
-    throw new Error(
-      "Invalid mode: " + String(body?.mode)
-    );
-  }
-
-  const payload = {
-    ...body,
-    domain,
-    lang
+function loadPhrases(){
+ $('phraseList').innerHTML='';
+ phrases[$('area').value].forEach(p=>{
+  const b=document.createElement('button');
+  b.textContent=p;
+  b.onclick=()=>{
+   $('phraseAnswer').textContent=p;
+   speakPhrase(p);
+   addProgress();
   };
+  $('phraseList').append(b);
+ });
+}
 
-  console.log("SignBuddy sending:", payload);
+function speakPhrase(text){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=$('voice').value;
+ speechSynthesis.speak(u);
+}
 
-  const response = await fetch("/api/ask", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload),
-    cache: "no-store"
+// FILE READING
+function fileBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+  reader.onerror=()=>reject(Error('Could not read file.'));
+  reader.readAsDataURL(file);
+ });
+}
+
+// PHOTO RECOGNITION
+async function recognizePhoto(){
+ const file=$('photo').files[0];
+ if(!file)return $('photoAnswer').textContent='Select a photo first.';
+ if(!file.type.startsWith('image/'))
+  return $('photoAnswer').textContent='Select a valid image.';
+ $('photoAnswer').textContent='Analyzing...';
+ try{
+  const image=await fileBase64(file);
+  $('photoAnswer').textContent=await callAPI({
+   mode:'sign_to_text',image
   });
-
-  let data;
-
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("Invalid response from SignBuddy server.");
-  }
-
-  console.log("SignBuddy server response:", data);
-
-  if (!response.ok) {
-    throw new Error(
-      data.error || "Server error " + response.status
-    );
-  }
-
-  if (!data.answer) {
-    throw new Error("The server returned no answer.");
-  }
-
-  return body.mode === "text_to_sign"
-    ? data
-    : data.answer;
+  addProgress();
+ }catch(e){
+  $('photoAnswer').textContent='Error: '+e.message;
+ }
 }
 
-// ---------------- TEXT TO SIGN ----------------
-
-async function learn() {
-  const text = $("txt").value.trim();
-
-  if (!text) {
-    $("o1").textContent = "Please type a word or sentence first.";
-    return;
-  }
-
-  const button = $("learnBtn");
-  button.disabled = true;
-  button.textContent = "Please wait...";
-
-  $("o1").textContent = "Thinking...";
-  $("ref").innerHTML = "";
-
-  try {
-    const result = await call({
-      mode:"text_to_sign",
-      text
-    });
-
-    $("o1").textContent = result.answer;
-
-    if (result.verified && result.verified.length) {
-      $("ref").innerHTML =
-        "Reference signs used: " +
-        result.verified.map(sign =>
-          `<span class="tag">${esc(sign)}</span>`
-        ).join("");
-    }
-
-    addXP(2);
-
-  } catch (error) {
-    $("o1").textContent = "Please check: " + error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Show me the signs";
-  }
-}
-
-// ---------------- TRANSLATION AND VOICE ----------------
-
-async function tr(text, target) {
-  if (target === "English") return text;
-
-  const key = target + "|" + text;
-
-  if (!cache[key]) {
-    cache[key] = await call({
-      mode:"translate",
-      text,
-      target
-    });
-  }
-
-  return cache[key];
-}
-
-function say(text) {
-  if (!text || !window.speechSynthesis) {
-    return;
-  }
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = VCODE[$("voice").value] || "en-US";
-
-  speechSynthesis.cancel();
-  speechSynthesis.speak(utterance);
-}
-
-async function phrase(index) {
-  const original = DOMAINS[domain][index];
-
-  $("big").textContent = original;
-
-  try {
-    const translated = await tr(original, $("voice").value);
-    $("big").textContent = translated;
-    say(translated);
-  } catch (error) {
-    $("big").textContent =
-      original + "\nTranslation failed: " + error.message;
-  }
-}
-
-async function speakAnswer() {
-  const text = $("o1").textContent.trim();
-
-  if (text.length < 5) return;
-
-  try {
-    const translated = await tr(text.slice(0, 1000), $("voice").value);
-    say(translated);
-  } catch (error) {
-    $("o1").textContent +=
-      "\nVoice failed: " + error.message;
-  }
-}
-
-// ---------------- CAMERA ----------------
-
-async function startCam() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    $("o2").textContent =
-      "Camera is unavailable. Open this site using HTTPS in a supported browser.";
-    return;
-  }
-
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:"user" },
-      audio:false
-    });
-
-    $("v").srcObject = stream;
-    $("o2").textContent = "Camera started. Show a sign clearly.";
-  } catch (error) {
-    $("o2").textContent =
-      "Camera permission was denied or the camera is unavailable.";
-  }
-}
-
-async function readPhoto() {
-  const video = $("v");
-  const canvas = $("c");
-
-  if (!video.srcObject) {
-    $("o2").textContent = "Press Start camera first.";
-    return;
-  }
-
-  if (!video.videoWidth || !video.videoHeight) {
-    $("o2").textContent = "Wait for the camera image to appear, then try again.";
-    return;
-  }
-
-  const width = 640;
-  const height = Math.round(
-    width * video.videoHeight / video.videoWidth
-  );
-
-  canvas.width = width;
-  canvas.height = height;
-
-  canvas.getContext("2d").drawImage(
-    video, 0, 0, width, height
-  );
-
-  $("o2").textContent = "Reading the sign...";
-
-  try {
-    const image = canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
-
-    const answer = await call({
-      mode:"sign_to_text",
-      image
-    });
-
-    $("o2").textContent = answer;
-
-  } catch (error) {
-    $("o2").textContent = "Please check: " + error.message;
-  }
-}
-
-async function readVideo() {
-  const video = $("v");
-
-  if (!video.srcObject) {
-    $("o2").textContent = "Press Start camera first.";
-    return;
-  }
-
-  if (!window.MediaRecorder) {
-    $("o2").textContent =
-      "Video recording is not supported here. Use Read photo.";
-    return;
-  }
-
-  try {
-    const chunks = [];
-
-    const preferredType =
-      MediaRecorder.isTypeSupported("video/webm;codecs=vp8")
-        ? "video/webm;codecs=vp8"
-        : "video/webm";
-
-    const recorder = new MediaRecorder(video.srcObject, {
-      mimeType:preferredType,
-      videoBitsPerSecond:600000
-    });
-
-    recorder.ondataavailable = event => {
-      if (event.data.size) chunks.push(event.data);
-    };
-
-    recorder.onerror = () => {
-      $("o2").textContent = "Video recording failed. Try Read photo.";
-    };
-
-    recorder.onstop = async () => {
-      const blob = new Blob(chunks, {
-        type:recorder.mimeType || "video/webm"
-      });
-
-      $("o2").textContent = "Reading the video...";
-
-      try {
-        const base64 = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-
-          reader.onload = () =>
-            resolve(String(reader.result).split(",")[1]);
-
-          reader.onerror = reject;
-          reader.readAsDataURL(blob);
-        });
-
-        const answer = await call({
-          mode:"sign_to_text",
-          video:base64,
-          vmime:blob.type
-        });
-
-        $("o2").textContent = answer;
-
-      } catch (error) {
-        $("o2").textContent = "Please check: " + error.message;
-      }
-    };
-
-    recorder.start();
-
-    let seconds = 5;
-    $("o2").textContent = "Recording... sign now (" + seconds + ")";
-
-    const timer = setInterval(() => {
-      seconds--;
-
-      if (seconds > 0) {
-        $("o2").textContent =
-          "Recording... sign now (" + seconds + ")";
-      } else {
-        clearInterval(timer);
-      }
-    }, 1000);
-
-    setTimeout(() => {
-      if (recorder.state !== "inactive") recorder.stop();
-    }, 5000);
-
-  } catch (error) {
-    $("o2").textContent =
-      "Could not start recording: " + error.message;
-  }
-}
-
-// ---------------- QUIZ ----------------
-
-function shuffle(array) {
-  return array
-    .map(item => [Math.random(), item])
-    .sort((a,b) => a[0] - b[0])
-    .map(item => item[1]);
-}
-
-function buildQuiz(count) {
-  const rows = KB.filter(row => row.lang === lang);
-
-  if (rows.length < 4) return [];
-
-  return shuffle(rows).slice(0, count).map(row => {
-    const same = rows.filter(item =>
-      item.cat === row.cat && item.sign !== row.sign
-    );
-
-    const pool = shuffle(
-      same.length >= 3
-        ? same
-        : rows.filter(item => item.sign !== row.sign)
-    ).slice(0,3);
-
-    const leak =
-      row.cat === "letter" &&
-      new RegExp("\\b" + row.sign + "\\b").test(row.how);
-
-    if (!leak && Math.random() < 0.5) {
-      return {
-        q:"Which sign is this?\n" + row.how,
-        opts:shuffle([row.sign, ...pool.map(item => item.sign)]),
-        ans:row.sign
-      };
-    }
-
-    return {
-      q:"How do you sign " + row.sign + "?",
-      opts:shuffle([row.how, ...pool.map(item => item.how)]),
-      ans:row.how
-    };
+// VIDEO RECOGNITION
+async function recognizeVideo(){
+ const file=$('video').files[0];
+ if(!file)return $('videoAnswer').textContent='Select a video first.';
+ if(!['video/mp4','video/webm'].includes(file.type))
+  return $('videoAnswer').textContent='Use MP4 or WebM.';
+ if(file.size>15*1024*1024)
+  return $('videoAnswer').textContent='Video must be under 15 MB.';
+ $('videoAnswer').textContent='Processing video...';
+ try{
+  const video=await fileBase64(file);
+  $('videoAnswer').textContent=await callAPI({
+   mode:'sign_to_text',video,vmime:file.type
   });
+  addProgress();
+ }catch(e){
+  $('videoAnswer').textContent='Error: '+e.message;
+ }
 }
 
-function startQuiz() {
-  const questions = buildQuiz(5);
-
-  if (!questions.length) {
-    $("qbox").innerHTML =
-      "<p>There are not enough reference signs for this language to start a quiz.</p>";
-    return;
-  }
-
-  Q = {
-    qs:questions,
-    i:0,
-    score:0,
-    locked:false
-  };
-
-  showQ();
+// PROGRESS
+function addProgress(){
+ let n=Number(localStorage.getItem('signbuddyCount')||0);
+ localStorage.setItem('signbuddyCount',++n);
+ updateProgress();
 }
 
-function showQ() {
-  if (Q.i >= Q.qs.length) {
-    P.played++;
-    P.correct += Q.score;
-    addXP(Q.score * 10);
-    save();
-
-    $("qbox").innerHTML = `
-      <p><b>Quiz finished: ${Q.score} of ${Q.qs.length}</b></p>
-      <p>You earned ${Q.score * 10} XP.</p>
-    `;
-
-    return;
-  }
-
-  const question = Q.qs[Q.i];
-
-  $("qbox").innerHTML =
-    `<p>Question ${Q.i + 1} of ${Q.qs.length}</p>
-     <p class="out">${esc(question.q)}</p>` +
-    question.opts.map((option,index) =>
-      `<button class="opt" id="option${index}"
-        onclick="answer(${index})">${esc(option)}</button>`
-    ).join("") +
-    `<div id="fb"></div>`;
+function updateProgress(){
+ $('count').textContent='Activities completed: '+
+ Number(localStorage.getItem('signbuddyCount')||0);
 }
 
-function answer(index) {
-  if (Q.locked) return;
-
-  Q.locked = true;
-
-  const question = Q.qs[Q.i];
-  const correct = question.opts[index] === question.ans;
-
-  if (correct) Q.score++;
-
-  question.opts.forEach((option,j) => {
-    if (option === question.ans) {
-      $("option" + j).classList.add("right");
-    }
-  });
-
-  if (!correct) {
-    $("option" + index).classList.add("wrong");
-  }
-
-  $("fb").innerHTML =
-    `<p>${correct ? "Correct!" : "Not yet. Keep trying."}</p>
-     <button onclick="nextQ()">Next</button>`;
+function resetProgress(){
+ if(confirm('Reset your progress?')){
+  localStorage.removeItem('signbuddyCount');
+  updateProgress();
+ }
 }
 
-function nextQ() {
-  Q.i++;
-  Q.locked = false;
-  showQ();
-}
-
-// ---------------- START APP ----------------
-
-$("tabs").innerHTML = TABS.map(([name,label]) =>
-  `<button id="t_${name}" onclick="tab('${name}')">${label}</button>`
-).join("");
-
-drawChips();
-tab("learn");
-
-fetch("/signs.json")
-  .then(response => {
-    if (!response.ok) {
-      throw new Error("Could not load signs.json");
-    }
-    return response.json();
-  })
-  .then(data => {
-    if (!Array.isArray(data)) {
-      throw new Error("signs.json must contain a JSON array");
-    }
-
-    KB = data;
-    setLang();
-  })
-  .catch(error => {
-    $("alist").textContent = error.message;
-    $("nlist").textContent = error.message;
-  });
-
+loadPhrases();
+updateProgress();
 </script>
 </body>
 </html>
-
