@@ -495,6 +495,8 @@ function toggleLearned(sign, listId, category) {
 
 // ---------------- API CONNECTION ----------------
 
+// ---------------- API CONNECTION ----------------
+
 async function call(body) {
   const allowedModes = [
     "text_to_sign",
@@ -503,7 +505,9 @@ async function call(body) {
   ];
 
   if (!body || !allowedModes.includes(body.mode)) {
-    throw new Error("Invalid API mode: " + String(body?.mode));
+    throw new Error(
+      "Invalid mode: " + String(body?.mode)
+    );
   }
 
   const payload = {
@@ -512,12 +516,15 @@ async function call(body) {
     lang
   };
 
+  console.log("SignBuddy sending:", payload);
+
   const response = await fetch("/api/ask", {
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json"
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
     },
-    body:JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    cache: "no-store"
   });
 
   let data;
@@ -525,18 +532,24 @@ async function call(body) {
   try {
     data = await response.json();
   } catch {
-    throw new Error("The server returned an invalid response.");
+    throw new Error("Invalid response from SignBuddy server.");
   }
 
+  console.log("SignBuddy server response:", data);
+
   if (!response.ok) {
-    throw new Error(data.error || "Server error " + response.status);
+    throw new Error(
+      data.error || "Server error " + response.status
+    );
   }
 
   if (!data.answer) {
-    throw new Error("The server did not return an answer.");
+    throw new Error("The server returned no answer.");
   }
 
-  return body.mode === "text_to_sign" ? data : data.answer;
+  return body.mode === "text_to_sign"
+    ? data
+    : data.answer;
 }
 
 // ---------------- TEXT TO SIGN ----------------
