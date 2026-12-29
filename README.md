@@ -73,7 +73,7 @@ Never put your API key in the code or commit it to GitHub.
 - A verified sign knowledge base (Multi-Modal RAG)
 
 ## Author
-Your Name, Internship Project
+G ADHI MAHARA DEEPAN, Internship Project
 
 ## Acknowledgements
 Built with Google Gemini and Vercel.
